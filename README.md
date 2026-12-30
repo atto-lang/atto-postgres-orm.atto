@@ -1,6 +1,6 @@
-# postgres-orm.ores
+# atto-postgres-orm.atto
 
-Native Oreslang foundation for a PostgreSQL ORM: code-first DDL composition,
+Native AttoLang foundation for a PostgreSQL ORM: code-first DDL composition,
 quoted identifiers, admitted column types, and workspace-scoped parameterized
 query plans. **This first revision does not open database connections or execute
 queries.** A native DB capability/driver remains required.
@@ -88,7 +88,7 @@ modes or custom SQL names in this restricted surface. The rule arrays are
 data-only and must remain actor-local during synchronous planning.
 
 This newly authored code and fixtures have **not** been compiled or executed
-by the pinned native Oreslang compiler. They are not release evidence.
+by the pinned native AttoLang compiler. They are not release evidence.
 
 **This does not establish safe database execution.** SQL names, even
 admitted names, are not tenant authority. Other constraints, capabilities,
@@ -109,7 +109,7 @@ Query values never become SQL text. UUID parameters are cast by PostgreSQL rathe
 than interpolated. `Query.params` is an actor-local array; do not share mutable
 plans across execution domains.
 
-The workflow application is the first consumer and owns a compiled Oreslang model,
+The workflow application is the first consumer and owns a compiled AttoLang model,
 real PostgreSQL invariant tests, and checksum/advisory-lock migration tooling:
 [oreslang-n8n-make-zapier-app](https://github.com/ores-truffle-oreslang/oreslang-n8n-make-zapier-app).
 
@@ -151,7 +151,7 @@ Run host-only launcher preflight tests with
 against the exact launcher (`fc88f48a612f32954c3919100476f424f7f74cab`)
 and host test (`d89f6ef3d278b85a54086fe797b118347561069e`) Git blobs.
 The launcher now rejects stale fallback classpaths and symlinked runtime artifacts. This is **not**
-Oreslang guest execution or PostgreSQL integration evidence.
+AttoLang guest execution or PostgreSQL integration evidence.
 
 Next: typed DbValue/DbRow and error surfaces, actor-confined prepared statements,
 transactions and cancellation, bounded row streams, pool ownership, generated
@@ -170,7 +170,7 @@ but the modified native/host guest suite has not been executed at this head.
 Legacy quoted identifiers still lack complete PostgreSQL 63-byte UTF-8
 validation and remain **trusted-only**.
 
-### PostgreSQL 17 rollback-only SQL contract (independent of the Oreslang guest)
+### PostgreSQL 17 rollback-only SQL contract (independent of the AttoLang guest)
 
 `tests/pg17-ddl-contract.bash` executes the typed-constraint fixture's
 canonical `CREATE TABLE "docs"` SQL against an **explicitly disposable**
@@ -193,7 +193,7 @@ suite passed **10/10 local host/mock scenarios**, including rejecting server
 versions 16 and 18, malformed version output, failed version inspection,
 and a drifted fixture rejected before any database contact,
 against exact, byte-verified GitHub blobs. **No live PostgreSQL
-server, native Oreslang compiler or real driver was executed locally**, and a
+server, native AttoLang compiler or real driver was executed locally**, and a
 zero-step GitHub job cannot count as execution. This SQL-only test does not
 authenticate tenants or establish RLS, migrations, driver correctness, or
 cross-backend parity.
