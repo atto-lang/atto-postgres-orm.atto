@@ -29,7 +29,7 @@ define actor PgWireProbe as
     let bool startup_ready = false;
     for (let int startup_frame_count = 0;
          startup_frame_count < 64 && !startup_ready;
-         startup_frame_count = startup_frame_count + 1) {
+         set startup_frame_count <- startup_frame_count + 1) {
       let mut List<int> frame_bytes = [];
       while frame_bytes.size < 5 {
         val List<int> chunk = await socket.read_bytes_async(5 - frame_bytes.size);
@@ -68,7 +68,7 @@ define actor PgWireProbe as
         if status.is_err() || status.unwrap() != "I" then
           panic("native PostgreSQL startup did not reach idle ReadyForQuery");
         fi
-        startup_ready = true;
+        set startup_ready <- true;
       fi
     }
     if !startup_ready then panic("native PostgreSQL startup frame budget exhausted"); fi
@@ -124,7 +124,7 @@ define actor PgWireProbe as
     let bool saw_expected_row = false;
     for (let int query_frame_count = 0;
          query_frame_count < 128 && !query_ready;
-         query_frame_count = query_frame_count + 1) {
+         set query_frame_count <- query_frame_count + 1) {
       let mut List<int> frame_bytes = [];
       while frame_bytes.size < 5 {
         val List<int> chunk = await socket.read_bytes_async(5 - frame_bytes.size);
@@ -167,7 +167,7 @@ define actor PgWireProbe as
         fi
         if workspace.unwrap() == "00000000-0000-0000-0000-000000000001"
           && record.unwrap() == "00000000-0000-0000-0000-000000000002" then
-          saw_expected_row = true;
+          set saw_expected_row <- true;
         fi
       fi
 
@@ -176,7 +176,7 @@ define actor PgWireProbe as
         if status.is_err() || status.unwrap() != "I" then
           panic("native PostgreSQL query did not recover to idle ReadyForQuery");
         fi
-        query_ready = true;
+        set query_ready <- true;
       fi
     }
 
@@ -192,7 +192,7 @@ define actor PgWireProbe as
     });
     let bool state_ok = false;
     self.handle_state(critical[read] |state| -> {
-      state_ok = state.phase == "complete" && state.requests == 1;
+      set state_ok <- state.phase == "complete" && state.requests == 1;
     });
     if !state_ok then panic("native PostgreSQL actor sealed state mismatch"); fi
 
