@@ -231,7 +231,7 @@ define module pg as
       return Err("unsupported PostgreSQL type");
     fi
     let string sql = ident(name) + " " + kind;
-    if !nullable then sql = sql + " NOT NULL"; fi
+    if !nullable then set sql <- sql + " NOT NULL"; fi
     return Ok(sql);
   }
   // Factory keeps callers independent of ColumnSpec module-export conventions.
@@ -246,7 +246,7 @@ define module pg as
     if name.replace_literal("|", "") != name then return false; fi
     let string mapped = name;
     for (val letter of arr["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "_"]) {
-      mapped = mapped.replace_literal(letter, "|");
+      set mapped <- mapped.replace_literal(letter, "|");
     }
     // Every original byte must have been admitted by the ASCII whitelist.
     // is_identifier() alone may recognize Unicode identifiers.
@@ -318,12 +318,12 @@ define module pg as
       for (val other of columns) {
         if other.name == spec.name then
           if seen then return Err("duplicate PostgreSQL column identifier"); fi
-          seen = true;
+          set seen <- true;
         fi
       }
-      if !first then sql = sql + ","; fi
-      sql = sql + "\n  " + rendered.unwrap();
-      first = false;
+      if !first then set sql <- sql + ","; fi
+      set sql <- sql + "\n  " + rendered.unwrap();
+      set first <- false;
     }
     if first then return Err("PostgreSQL table requires at least one column"); fi
     let bool first_key = true;
@@ -334,7 +334,7 @@ define module pg as
       for (val spec of columns) {
         if spec.name == key then
           if spec.nullable then return Err("primary-key column must be NOT NULL"); fi
-          found = true;
+          set found <- true;
         fi
       }
       if !found then return Err("primary-key column is not declared"); fi
@@ -342,12 +342,12 @@ define module pg as
       for (val other_key of key_columns) {
         if other_key == key then
           if seen then return Err("duplicate primary-key identifier"); fi
-          seen = true;
+          set seen <- true;
         fi
       }
-      if !first_key then keys = keys + ", "; fi
-      keys = keys + ident(key);
-      first_key = false;
+      if !first_key then set keys <- keys + ", "; fi
+      set keys <- keys + ident(key);
+      set first_key <- false;
     }
     if first_key then return Err("PostgreSQL primary key requires at least one column"); fi
     // The common PK header remains open for additional typed constraints.
@@ -370,26 +370,26 @@ define module pg as
         if !admitted_identifier(local_name) then return Err("invalid constraint column identifier"); fi
         let bool declared = false;
         for (val column_decl of columns) {
-          if column_decl.name == local_name then declared = true; fi
+          if column_decl.name == local_name then set declared <- true; fi
         }
         if !declared then return Err("constraint column is not declared"); fi
         let bool seen = false;
         for (val earlier of local_columns) {
           if earlier == local_name then
             if seen then return Err("duplicate constraint column"); fi
-            seen = true;
+            set seen <- true;
           fi
         }
-        if !first_local then local_sql = local_sql + ", "; fi
-        local_sql = local_sql + ident(local_name);
-        first_local = false;
+        if !first_local then set local_sql <- local_sql + ", "; fi
+        set local_sql <- local_sql + ident(local_name);
+        set first_local <- false;
       }
       let string clause = "";
       if rule.kind == "unique" then
         if rule.reference_table != "" || reference_columns.size != 0 then
           return Err("unique constraint cannot contain foreign-key fields");
         fi
-        clause = "UNIQUE (" + local_sql + ")";
+        set clause <- "UNIQUE (" + local_sql + ")";
       fi
       if rule.kind == "foreign_key" then
         if !admitted_identifier(rule.reference_table) then
@@ -408,14 +408,14 @@ define module pg as
           for (val other_ref of reference_columns) {
             if other_ref == referenced_name then
               if seen_ref then return Err("duplicate referenced column"); fi
-              seen_ref = true;
+              set seen_ref <- true;
             fi
           }
-          if !first_ref then referenced_sql = referenced_sql + ", "; fi
-          referenced_sql = referenced_sql + ident(referenced_name);
-          first_ref = false;
+          if !first_ref then set referenced_sql <- referenced_sql + ", "; fi
+          set referenced_sql <- referenced_sql + ident(referenced_name);
+          set first_ref <- false;
         }
-        clause = "FOREIGN KEY (" + local_sql + ") REFERENCES "
+        set clause <- "FOREIGN KEY (" + local_sql + ") REFERENCES "
           + ident(rule.reference_table) + " (" + referenced_sql + ")";
       fi
       // Compare complete clauses: prefix/substring matching is not identity.
@@ -423,7 +423,7 @@ define module pg as
         if prior_clause == clause then return Err("duplicate PostgreSQL constraint"); fi
       }
       seen_clauses.add(clause);
-      extra = extra + ",\n  " + clause;
+      set extra <- extra + ",\n  " + clause;
     }
     // Emit exactly one terminator, with no replacement in already-rendered SQL.
     return Ok(sql_body + extra + "\n);\n");
@@ -433,13 +433,13 @@ define module pg as
     let string sql = "CREATE TABLE " + ident(name) + " (";
     let bool first = true;
     for (val column of columns) {
-      if !first then sql = sql + ","; fi
-      sql = sql + "\n  " + column;
-      first = false;
+      if !first then set sql <- sql + ","; fi
+      set sql <- sql + "\n  " + column;
+      set first <- false;
     }
     if first then panic("PostgreSQL table requires at least one column"); fi
     for (val constraint of trusted_constraints) {
-      sql = sql + ",\n  " + constraint;
+      set sql <- sql + ",\n  " + constraint;
     }
     return sql + "\n);\n";
   }
@@ -1030,7 +1030,7 @@ define module pg as
     while index < payload.size {
       val field_type = wire_byte_checked(rt borrow payload, index);
       if field_type.is_err() then return Err("invalid PostgreSQL ErrorResponse field type"); fi
-      index = index + 1;
+      set index <- index + 1;
       if field_type.unwrap() == 0 then
         if index != payload.size then return Err("trailing bytes after PostgreSQL ErrorResponse terminator"); fi
         if sqlstate == "" then return Err("PostgreSQL ErrorResponse missing SQLSTATE"); fi
@@ -1041,9 +1041,9 @@ define module pg as
       while index < payload.size {
         val byte_value = wire_byte_checked(rt borrow payload, index);
         if byte_value.is_err() then return Err("invalid PostgreSQL ErrorResponse text byte"); fi
-        index = index + 1;
+        set index <- index + 1;
         if byte_value.unwrap() == 0 then
-          terminated = true;
+          set terminated <- true;
           break;
         fi
         if value_bytes.size >= 1048576 then return Err("PostgreSQL ErrorResponse field exceeds 1 MiB"); fi
@@ -1051,9 +1051,9 @@ define module pg as
       }
       if !terminated then return Err("unterminated PostgreSQL ErrorResponse field"); fi
       val decoded = value_bytes.utf8_string();
-      if field_type.unwrap() == 67 then sqlstate = decoded; fi
-      if field_type.unwrap() == 77 then message = decoded; fi
-      fields = fields + 1;
+      if field_type.unwrap() == 67 then set sqlstate <- decoded; fi
+      if field_type.unwrap() == 77 then set message <- decoded; fi
+      set fields <- fields + 1;
       if fields > 64 then return Err("too many PostgreSQL ErrorResponse fields"); fi
     }
     return Err("PostgreSQL ErrorResponse missing terminator");
@@ -1071,7 +1071,7 @@ define module pg as
     for (let int column = 0; column < count.unwrap(); column++) {
       val length = wire_read_i32_be(rt borrow payload, offset);
       if length.is_err() then return Err("truncated PostgreSQL DataRow column length"); fi
-      offset = offset + 4;
+      set offset <- offset + 4;
       if length.unwrap() == -1 then
         values.add("");
         nulls.add(true);
@@ -1090,7 +1090,7 @@ define module pg as
         }
         values.add(value_bytes.utf8_string());
         nulls.add(false);
-        offset = offset + length.unwrap();
+        set offset <- offset + length.unwrap();
       fi
     }
     if offset != payload.size then return Err("trailing bytes in PostgreSQL DataRow"); fi

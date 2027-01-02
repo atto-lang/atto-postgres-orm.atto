@@ -438,7 +438,7 @@ pub routine main(): void {
   if !bind_differs then
     for (let int bind_index = 0; bind_index < bind_a_bytes.size; bind_index++) {
       if bind_a_bytes.get(bind_index) != bind_b_bytes.get(bind_index) then
-        bind_differs = true;
+        set bind_differs <- true;
       fi
     }
   fi
